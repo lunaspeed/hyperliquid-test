@@ -39,29 +39,29 @@ class PrivyHTTPClient(httpx.Client):
             request: The request to prepare
         """
         # Skip if no authorization key or not a POST request
-        # if self.authorization_key is None or request.method != "POST":
-        #     return
-        #
-        # # Get the request body
-        # try:
-        #     body_str = request.read().decode("utf-8")
-        #     if body_str:
-        #         body = json.loads(body_str)
-        #     else:
-        #         body = {}
-        # except Exception:
-        #     body = {}
-        #
-        # # Generate the signature
-        # signature = get_authorization_signature(
-        #     url=str(request.url),
-        #     body=cast(Dict[str, Any], body),
-        #     app_id=self.app_id,
-        #     private_key=self.authorization_key,
-        # )
-        #
-        # # Add the signature to the request headers
-        # request.headers["privy-authorization-signature"] = signature
+        if self.authorization_key is None or request.method != "POST":
+            return
+
+        # Get the request body
+        try:
+            body_str = request.read().decode("utf-8")
+            if body_str:
+                body = json.loads(body_str)
+            else:
+                body = {}
+        except Exception:
+            body = {}
+
+        # Generate the signature
+        signature = get_authorization_signature(
+            url=str(request.url),
+            body=cast(Dict[str, Any], body),
+            app_id=self.app_id,
+            private_key=self.authorization_key,
+        )
+
+        # Add the signature to the request headers
+        request.headers["privy-authorization-signature"] = signature
 
         # Create Basic auth token
         auth_string = f"{self.app_id}:{self.app_secret}"
